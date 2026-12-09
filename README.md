@@ -2,13 +2,13 @@
 
 <img src="src-tauri/icons/128x128@2x.png" alt="TunerAtlas app icon" width="128" height="128">
 
-Manage apps, plugins, files, and SSH sessions on LG webOS TVs and Enigma2 receivers from your Mac. TunerAtlas began as the [Schrotty74 fork](https://github.com/Schrotty74/dev-manager-desktop) of [webOS Dev Manager](https://github.com/webosbrew/dev-manager-desktop).
+Manage apps, plugins, files, and SSH sessions on LG webOS TVs and Enigma2 receivers from your Mac. TunerAtlas began as the [Schrotty74 fork](https://github.com/Schrotty74/TunerAtlas) of [webOS Dev Manager](https://github.com/webosbrew/dev-manager-desktop).
 
 ## Download
 
-See the [latest fork release](https://github.com/Schrotty74/dev-manager-desktop/releases/latest) or download the Apple Silicon disk image for [version 1.99.26](https://github.com/Schrotty74/dev-manager-desktop/releases/tag/v1.99.26):
+See the [latest fork release](https://github.com/Schrotty74/TunerAtlas/releases/latest) or download the Apple Silicon disk image for [version 1.99.26](https://github.com/Schrotty74/TunerAtlas/releases/tag/v1.99.26):
 
-[`TunerAtlas_1.99.26_arm64.dmg`](https://github.com/Schrotty74/dev-manager-desktop/releases/download/v1.99.26/TunerAtlas_1.99.26_arm64.dmg)
+[`TunerAtlas_1.99.26_arm64.dmg`](https://github.com/Schrotty74/TunerAtlas/releases/download/v1.99.26/TunerAtlas_1.99.26_arm64.dmg)
 
 This build is for Apple Silicon Macs. It is ad-hoc signed and not notarized by Apple. macOS may require approval to open it; see [Apple's instructions](https://support.apple.com/en-us/102445).
 
