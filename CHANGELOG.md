@@ -112,8 +112,8 @@ First macOS release of this fork, built for Apple Silicon (arm64).
   require approval through macOS Privacy & Security settings; see
   [Apple's guidance](https://support.apple.com/en-us/102445).
 
-[1.99.22]: https://github.com/Schrotty74/TunerAtlas/releases/tag/v1.99.22
-[1.99.23]: https://github.com/Schrotty74/TunerAtlas/releases/tag/v1.99.23
-[1.99.24]: https://github.com/Schrotty74/TunerAtlas/releases/tag/v1.99.24
-[1.99.25]: https://github.com/Schrotty74/TunerAtlas/releases/tag/v1.99.25
+[1.99.22]: https://github.com/Schrotty74/TunerAtlas/tree/v1.99.22
+[1.99.23]: https://github.com/Schrotty74/TunerAtlas/tree/v1.99.23
+[1.99.24]: https://github.com/Schrotty74/TunerAtlas/tree/v1.99.24
+[1.99.25]: https://github.com/Schrotty74/TunerAtlas/tree/v1.99.25
 [1.99.26]: https://github.com/Schrotty74/TunerAtlas/releases/tag/v1.99.26
