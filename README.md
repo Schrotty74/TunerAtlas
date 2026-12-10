@@ -86,3 +86,7 @@ The generated renewal script requires `curl`, `jq`, and OpenSSH (`ssh` and `ssh-
 ## License
 
 This project is licensed under the [Apache License 2.0](LICENSE). The fork builds on [webOS Dev Manager by the webOS Homebrew Team](https://github.com/webosbrew/dev-manager-desktop).
+
+## Repo activity
+
+![Alt](https://repobeats.axiom.co/api/embed/fed2e0692bd1432e648b6a3201a75552fc8b0215.svg "Repobeats analytics image")
