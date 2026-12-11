@@ -37,6 +37,10 @@ This build is for Apple Silicon Macs. It is ad-hoc signed and not notarized by A
 - View the last 100 installation results under History, with success or failure, target TV, time, and available app metadata. New installations and updates are recorded; existing apps are not imported retrospectively.
 - Validate custom catalog manifests and HTTPS package addresses, require SHA-256 package hashes, and report how many invalid entries were skipped.
 
+### Optional: Homebrew Catalog Browser Mod for LG webOS
+
+[Homebrew Catalog Browser Mod 1.1.1](homebrew/catalog-browser/) is a separate TV-side IPK based on Homebrew Channel 0.8.0. It adds app search, round controls and one row per app in Installed and Updates. Download it from the folder and install it as a local IPK on a compatible rooted LG webOS TV using TunerAtlas. It replaces the existing Homebrew Channel app; it does not require Glasshouse and is not for Enigma2. The IPK is not bundled with the TunerAtlas macOS app.
+
 ### TV management, files, and SSH
 
 - Manage multiple developer-mode or rooted TVs without installing the LG SDK.
