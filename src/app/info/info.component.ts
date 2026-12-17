@@ -39,7 +39,7 @@ export class InfoComponent implements OnInit, OnDestroy {
     homebrewAppConfig: Partial<HomebrewChannelConfiguration> | null = null;
     homebrewRepoManifest?: RepositoryItem;
     homebrewRepoHasUpdate: boolean = false;
-    infoError: any;
+    infoError: Error | null = null;
     deviceSubscription!: Subscription;
     infoSubscription?: Subscription;
 
@@ -145,7 +145,7 @@ export class InfoComponent implements OnInit, OnDestroy {
             this.devModeExpiryWarning$ = this.devModeInfo.token
                 ? countdownWithinDay(this.devModeInfo.remaining)
                 : undefined;
-        } catch (e) {
+        } catch {
             this.devModeInfo = null;
             this.devModeExpiryWarning$ = undefined;
         }
@@ -170,7 +170,7 @@ export class InfoComponent implements OnInit, OnDestroy {
         try {
             await this.appManager.installByManifest(device, item.manifest!,
                 (progress, statusText) => component.update(statusText, progress));
-        } catch (e) {
+        } catch {
             // Ignore
         } finally {
             progress.close(true);

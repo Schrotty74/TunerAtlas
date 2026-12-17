@@ -1,8 +1,33 @@
 import {NgZone} from '@angular/core';
 import {ReplaySubject} from 'rxjs';
 import {vi} from 'vitest';
-import {CommandData, CommandSubject} from './remote-command.service';
-import {LunaSubscription} from './remote-luna.service';
+import {CommandData, CommandSubject, RemoteCommandService} from './remote-command.service';
+import {LunaSubscription, RemoteLunaService} from './remote-luna.service';
+import {DeviceLike} from '../../types';
+
+describe('RemoteLunaService call', () => {
+    const device = {name: 'test-tv', host: '192.168.1.2'} as DeviceLike;
+    const exec = vi.fn<(device: DeviceLike, command: string, encoding: 'utf-8') => Promise<string>>();
+    const service = new RemoteLunaService({exec} as unknown as RemoteCommandService);
+
+    it.each(['null', '[]', 'true'])('rejects %s as an invalid response', async (output) => {
+        exec.mockResolvedValueOnce(output);
+        await expect(service.call(device, 'luna://test')).rejects.toThrow('did not return a JSON object');
+    });
+
+    it('preserves the underlying error for malformed JSON', async () => {
+        exec.mockResolvedValueOnce('{');
+        await expect(service.call(device, 'luna://test')).rejects.toMatchObject({
+            message: 'The webOS system service returned invalid JSON.',
+            cause: expect.any(SyntaxError),
+        });
+    });
+
+    it('returns a valid response object', async () => {
+        exec.mockResolvedValueOnce('{"returnValue":true}');
+        await expect(service.call(device, 'luna://test')).resolves.toEqual({returnValue: true});
+    });
+});
 
 function command() {
     const proc = new ReplaySubject<CommandData<string>>() as CommandSubject<string>;
@@ -32,7 +57,7 @@ describe('LunaSubscription disposal', () => {
     it('bounds an interrupt write that never settles and releases real IPC listeners', async () => {
         const zone = {run: (fn: () => void) => fn()} as NgZone;
         const proc = new CommandSubject<string>(zone, 'luna-test', 'luna-send-pub -i test', 'utf-8');
-        const unlisten = vi.spyOn((window as any).__TAURI_EVENT_PLUGIN_INTERNALS__, 'unregisterListener');
+        const unlisten = vi.spyOn(window.__TAURI_EVENT_PLUGIN_INTERNALS__, 'unregisterListener');
         vi.spyOn(proc, 'write').mockImplementation(() => new Promise(() => {}));
         const luna = new LunaSubscription(proc, 'test');
         const cleanup = luna.unsubscribe();

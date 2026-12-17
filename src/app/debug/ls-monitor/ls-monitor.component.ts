@@ -139,7 +139,7 @@ export class LsMonitorComponent implements OnDestroy {
                             break;
                         }
                         case 'return':
-                        case 'callCancel':
+                        case 'callCancel': {
                             const entry = this.entriesMap[LsMonitorComponent.messageKey(message)];
                             if (entry) {
                                 entry.messages.push({
@@ -148,6 +148,7 @@ export class LsMonitorComponent implements OnDestroy {
                                 });
                             }
                             break;
+                        }
                         default:
                             console.log('monitor', message.type, message.transport, message.sender, '=>', message.destination, message.methodCategory, message.method, message.payload, message);
                             break;

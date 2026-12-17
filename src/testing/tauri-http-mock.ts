@@ -61,8 +61,7 @@ export function mockHttp(routes: HttpRoute[]): CommandHandlers {
 
     return {
         'http/fetch': ({clientConfig}) => {
-            const url: string = clientConfig.url;
-            const method: string = clientConfig.method ?? 'GET';
+            const {url, method = 'GET'} = clientConfig as {url: string; method?: string};
             const route = routes.find(r => matches(r, url, method));
             if (!route) {
                 throw new Error(`No mock HTTP route for ${method} ${url}`);
@@ -73,7 +72,7 @@ export function mockHttp(routes: HttpRoute[]): CommandHandlers {
             return rid;
         },
         'http/fetch_send': ({rid}) => {
-            const request = pending.get(rid)!;
+            const request = pending.get(rid as number)!;
             return {
                 status: request.response.status ?? 200,
                 statusText: request.response.statusText ?? 'OK',
@@ -84,7 +83,7 @@ export function mockHttp(routes: HttpRoute[]): CommandHandlers {
             };
         },
         'http/fetch_read_body': ({rid}) => {
-            const request = pending.get(rid)!;
+            const request = pending.get(rid as number)!;
             if (request.bodyRead) {
                 // A trailing 1 byte is the plugin's end-of-stream signal.
                 return [1];

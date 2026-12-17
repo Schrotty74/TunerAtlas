@@ -1,6 +1,6 @@
 {
   "name": "dev-manager-desktop",
-  "version": "1.99.26",
+  "version": "1.99.27",
   "description": "Device Manager for webOS",
   "homepage": "https://github.com/webosbrew/dev-manager-desktop",
   "author": {
@@ -21,7 +21,8 @@
     "test": "node scripts/ng-wrapper.js test --watch=false",
     "test:renew-script": "node --test scripts/renew-script.test.mjs",
     "test:integration": "node scripts/ng-wrapper.js run ui:test-integration",
-    "test:build-tools": "node --test scripts/macos-build.test.mjs"
+    "test:build-tools": "node --test scripts/macos-build.test.mjs",
+    "lint": "eslint \"src/**/*.ts\""
   },
   "private": true,
   "engines": {
@@ -80,6 +81,7 @@
     "@angular/build": "^22.0.8",
     "@angular/cli": "22.0.8",
     "@angular/compiler-cli": "^22.0.8",
+    "@eslint/js": "10.0.1",
     "@tauri-apps/cli": "2.12.4",
     "@types/jasmine": "5.1.9",
     "@types/karma": "6.3.9",
@@ -88,6 +90,7 @@
     "@types/marked": "5.0.2",
     "@types/mustache": "4.2.3",
     "@types/semver": "7.5.8",
+    "eslint": "10.17.0",
     "globals": "16.0.0",
     "istanbul-lib-instrument": "^6.0.3",
     "jasmine-core": "5.6.0",
@@ -97,6 +100,7 @@
     "karma-jasmine": "5.1.0",
     "karma-jasmine-html-reporter": "2.1.0",
     "typescript": "6.0.3",
+    "typescript-eslint": "8.76.0",
     "vitest": "4.1.10"
   },
   "allowScripts": {

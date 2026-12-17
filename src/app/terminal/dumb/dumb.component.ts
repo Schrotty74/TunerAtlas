@@ -85,7 +85,7 @@ export class DumbComponent implements OnInit, AfterViewInit, OnDestroy, ITermina
         const extraPrefix = `command-${lastLog.id}:`;
         const end = str.indexOf(extraPrefix);
         if (end >= 0) {
-            let extraLine = str.substring(end);
+            const extraLine = str.substring(end);
             lastLog.status = Number.parseInt(extraLine.substring(extraPrefix.length));
             str = str.substring(0, end);
         }

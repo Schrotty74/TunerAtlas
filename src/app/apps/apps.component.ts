@@ -193,7 +193,7 @@ export class AppsComponent implements OnInit, OnDestroy {
         if (!this.device) return false;
         const confirm = MessageDialogComponent.open(this.modalService, {
             title: 'Uninstall App',
-            message: `Uninstall app \"${pkg.title}\"?`,
+            message: `Uninstall app "${pkg.title}"?`,
             positive: 'Uninstall',
             positiveStyle: 'danger',
             negative: 'Cancel',

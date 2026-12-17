@@ -6,7 +6,7 @@ import {RemoteFileService} from './remote-file.service';
 import {RemoteCommandService} from './remote-command.service';
 import {BackendError} from './backend-client';
 import {Device} from '../../types';
-import {mockBackend} from '../../../testing/tauri-mock';
+import {mockBackend, mockTauriInternals} from '../../../testing/tauri-mock';
 
 const token = 'ipk-server-test';
 const device = {name: 'test-tv', host: '192.168.1.2'} as Device;
@@ -32,10 +32,10 @@ describe('RemoteFileService IPK server lifecycle', () => {
     }
 
     it('receives readiness emitted before the start acknowledgment resolves', async () => {
-        const internals = (window as any).__TAURI_INTERNALS__ as {invoke: (cmd: string, args: any) => Promise<any>};
+        const internals = mockTauriInternals();
         const original = internals.invoke;
-        vi.spyOn(internals, 'invoke').mockImplementation((cmd: string, args: any) => {
-            if (cmd === 'plugin:event|emit' && args.event === `${token}:tx`) {
+        vi.spyOn(internals, 'invoke').mockImplementation((cmd, args) => {
+            if (cmd === 'plugin:event|emit' && args?.['event'] === `${token}:tx`) {
                 void original(cmd, args);
                 return new Promise(() => {});
             }
@@ -53,11 +53,11 @@ describe('RemoteFileService IPK server lifecycle', () => {
             starts++;
             void emit(`${token}:rx`, {host: 'http://127.0.0.1:12345/'});
         });
-        const internals = (window as any).__TAURI_INTERNALS__ as {invoke: (cmd: string, args: any) => Promise<any>};
+        const internals = mockTauriInternals();
         const original = internals.invoke;
         const registrations: (() => void)[] = [];
-        vi.spyOn(internals, 'invoke').mockImplementation((cmd: string, args: any) => {
-            if (cmd === 'plugin:event|listen' && [`${token}:rx`, `${token}:closed`].includes(args.event)) {
+        vi.spyOn(internals, 'invoke').mockImplementation((cmd, args) => {
+            if (cmd === 'plugin:event|listen' && typeof args?.['event'] === 'string' && [`${token}:rx`, `${token}:closed`].includes(args['event'])) {
                 return new Promise(resolve => registrations.push(() => resolve(original(cmd, args))));
             }
             return original(cmd, args);
@@ -95,11 +95,11 @@ describe('RemoteFileService IPK server lifecycle', () => {
 
     it('rejects start-event delivery failure and releases listeners', async () => {
         const release = vi.spyOn(EventChannel.prototype, 'unlisten');
-        const internals = (window as any).__TAURI_INTERNALS__ as {invoke: (cmd: string, args: any) => Promise<any>};
+        const internals = mockTauriInternals();
         const original = internals.invoke;
         const failure = new Error('start delivery failed');
-        vi.spyOn(internals, 'invoke').mockImplementation((cmd: string, args: any) => {
-            if (cmd === 'plugin:event|emit' && args.event === `${token}:tx`) return Promise.reject(failure);
+        vi.spyOn(internals, 'invoke').mockImplementation((cmd, args) => {
+            if (cmd === 'plugin:event|emit' && args?.['event'] === `${token}:tx`) return Promise.reject(failure);
             return original(cmd, args);
         });
         expect((await outcome(service.serveLocal(device, '/local/app.ipk'))).error).toBe(failure);

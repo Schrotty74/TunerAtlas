@@ -66,7 +66,7 @@
  */
 
 // Fixing "global is not defined"
-(window as any).global = window;
+Object.assign(window, {global: window});
 
 
 function replaceChildren(this: Element, ...new_children: (Node | string)[]): void {

@@ -32,9 +32,10 @@ initSentry({
         return null;
     },
     beforeSend: (event, hint) => {
-        const originalException: any = hint.originalException;
-        if (originalException && originalException['reason']) {
-            if (originalException['unhandled'] !== true) {
+        const originalException = hint.originalException;
+        if (originalException && typeof originalException === 'object' &&
+            'reason' in originalException && originalException.reason) {
+            if (!('unhandled' in originalException) || originalException.unhandled !== true) {
                 return null;
             }
         }

@@ -47,7 +47,7 @@ export class PmLogControlComponent {
     }
 
     private reflectChanges(changed: string[], level: PrefLogLevel) {
-        for (let c of changed) {
+        for (const c of changed) {
             const index = this.contexts.findIndex(v => v[0] === c);
             if (index < 0) {
                 continue;

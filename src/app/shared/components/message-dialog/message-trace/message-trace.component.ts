@@ -10,7 +10,7 @@ import {Component, ChangeDetectionStrategy} from '@angular/core';
 export class MessageTraceComponent {
 
   message: string = '';
-  error: any;
+  error: unknown;
   detailsCollapsed: boolean = true;
 
   constructor() {

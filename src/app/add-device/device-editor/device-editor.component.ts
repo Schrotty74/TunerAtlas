@@ -269,7 +269,7 @@ export class DeviceEditorComponent implements OnInit {
                 return null;
             case NewDeviceAuthentication.Password:
                 return auth.value ? null : {PasswordRequired: true};
-            case NewDeviceAuthentication.LocalKey:
+            case NewDeviceAuthentication.LocalKey: {
                 if (!auth.value) {
                     return {PrivKeyRequired: true};
                 }
@@ -282,6 +282,7 @@ export class DeviceEditorComponent implements OnInit {
                         console.error(e);
                         throw e;
                     });
+            }
             case NewDeviceAuthentication.AppKey:
                 return this.deviceManager.getAppSshPubKey().then(() => null).catch(e => {
                     if (BackendError.isCompatibleBody(e)) {
@@ -318,7 +319,7 @@ export class DeviceEditorComponent implements OnInit {
             if (!passphrase) {
                 MessageDialogComponent.open(this.modalService, {
                     message: 'Failed to open private key',
-                    error: e as any,
+                    error: e,
                     positive: 'OK'
                 });
                 return;
@@ -437,7 +438,7 @@ export class OpenSshLocalKeyValue implements LocalKeyValue {
 
     toString(): string {
         const sep = path.sep();
-        let sepIndex = this.path.lastIndexOf(sep);
+        const sepIndex = this.path.lastIndexOf(sep);
         return this.path.substring(sepIndex + 1);
     }
 }

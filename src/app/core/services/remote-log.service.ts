@@ -153,7 +153,7 @@ export class RemoteLogService {
         if (!line) {
             return null;
         }
-        const match = line.match(/^(?<datetime>[\w:.\-]+) \[(?<monotonic>\d+\.\d+)] (?<facility>\S+)\.(?<level>\S+) (?<process>\S+) \[((?<pid>\S+):(?<tid>\S+))?] (?<context>\S+) (?<msgid>\S+) (?<remaining>\{.+)$/);
+        const match = line.match(/^(?<datetime>[\w:.-]+) \[(?<monotonic>\d+\.\d+)] (?<facility>\S+)\.(?<level>\S+) (?<process>\S+) \[((?<pid>\S+):(?<tid>\S+))?] (?<context>\S+) (?<msgid>\S+) (?<remaining>\{.+)$/);
         if (!match) {
             const now = DateTime.now();
             return {
@@ -167,10 +167,10 @@ export class RemoteLogService {
         }
         const groups: PmLogGroups = match.groups as PmLogGroups;
         const extrasEnd = matchBracket(groups.remaining, 0);
-        let extras: Record<string, any> | undefined;
+        let extras: Record<string, unknown> | undefined;
         try {
             extras = JSON.parse(groups.remaining.substring(0, extrasEnd + 1))
-        } catch (e) {
+        } catch {
             // Ignore
         }
         const message = groups.remaining.substring(extrasEnd + 1).trim();
@@ -252,5 +252,5 @@ export interface LogMessage {
     context?: string;
     msgid?: string;
     message: string;
-    extras?: Record<string, any>;
+    extras?: Record<string, unknown>;
 }

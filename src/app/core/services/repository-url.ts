@@ -1,6 +1,9 @@
 /** Normalize a user supplied Glasshouse compatible catalog URL. */
 export function normalizeRepositoryUrl(value: string): string {
-    if (typeof value !== 'string' || /[\s\u0000-\u001f\u007f]/.test(value.trim())) {
+    if (typeof value !== 'string' || Array.from(value.trim()).some(char => {
+        const code = char.charCodeAt(0);
+        return code < 32 || code === 127 || /\s/.test(char);
+    })) {
         throw new Error('Repository URL must be a valid HTTPS URL.');
     }
     const trimmed = value.trim();

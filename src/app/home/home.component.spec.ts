@@ -16,9 +16,10 @@ describe('App-wide Developer Mode warning', () => {
         vi.useFakeTimers();
         devices = new Subject<Device[]>(); updates = new Subject<DevModeStatusUpdate>();
         status = vi.fn().mockResolvedValue({}); extend = vi.fn().mockResolvedValue(undefined);
-        home = new HomeComponent({devices$: devices.asObservable(), extendDevMode: extend} as any,
-            {open: vi.fn()} as any, {} as any,
-            {statusUpdates$: updates.asObservable(), status, latestStatusRequestId: () => 1} as any);
+        type Dependencies = ConstructorParameters<typeof HomeComponent>;
+        home = new HomeComponent({devices$: devices.asObservable(), extendDevMode: extend} as unknown as Dependencies[0],
+            {open: vi.fn()} as unknown as Dependencies[1], {} as Dependencies[2],
+            {statusUpdates$: updates.asObservable(), status, latestStatusRequestId: () => 1} as unknown as Dependencies[3]);
     });
     afterEach(() => { home.ngOnDestroy(); vi.useRealTimers(); });
     const update = (device: Device, remaining: string, requestId = 1) => ({

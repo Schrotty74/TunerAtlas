@@ -41,7 +41,7 @@ describe('AppManagerService IPK staging ownership', () => {
             rm: vi.fn(async (_device, path) => { remoteFiles.delete(path); }),
         };
         download = vi.fn(async ({filePath}) => { localFiles.add(filePath); });
-        mockBackend({'upload/download': ({url, filePath}) => download({url, filePath})});
+        mockBackend({'upload/download': ({url, filePath}) => download({url: url as string, filePath: filePath as string})});
         subscribe = vi.fn(async (_device, _uri, params) => {
             expect(remoteFiles.has(params.ipkUrl)).toBe(true);
             expect(file.rm).not.toHaveBeenCalled();

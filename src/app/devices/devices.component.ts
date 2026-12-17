@@ -37,12 +37,12 @@ export class DevicesComponent {
     async deleteDevice(device: Device) {
         let answer: RemoveConfirmation;
         try {
-            let a = await RemoveDeviceComponent.confirm(this.modals, device);
+            const a = await RemoveDeviceComponent.confirm(this.modals, device);
             if (!a) {
                 return;
             }
             answer = a;
-        } catch (e) {
+        } catch {
             return;
         }
         await this.deviceManager.removeDevice(device.name, answer.deleteSshKey);

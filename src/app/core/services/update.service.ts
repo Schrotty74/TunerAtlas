@@ -8,7 +8,7 @@ import {SemVer} from 'semver';
 export class UpdateService {
 
     async getRecentRelease(): Promise<Release> {
-        return fetch('https://api.github.com/repos/webosbrew/dev-manager-desktop/releases/latest', {
+        return fetch('https://api.github.com/repos/Schrotty74/TunerAtlas/releases/latest', {
             headers: {'accept': 'application/vnd.github.v3+json'},
 
         }).then(async res => new ReleaseImpl(await res.json()));
@@ -19,7 +19,7 @@ export class UpdateService {
             const value = localStorage.getItem('devManager:ignoreVersionUntil');
             if (!value) return null;
             return new SemVer(value, true);
-        } catch (e) {
+        } catch {
             return null;
         }
     }

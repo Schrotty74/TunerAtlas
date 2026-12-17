@@ -87,7 +87,7 @@ export class FilesComponent implements OnInit, OnDestroy {
             }
             yield new FilesState(dir);
             console.log('ls', dir);
-            let list = await session!.ls(dir);
+            const list = await session!.ls(dir);
             yield new FilesState(dir, list.sort(comparator), undefined);
         }
 

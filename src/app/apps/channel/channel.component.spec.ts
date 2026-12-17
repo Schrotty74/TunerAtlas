@@ -31,7 +31,10 @@ describe('Catalog search and filters', () => {
         expect(filterEntries([a, b], 'missing', 'all', {}, [])).toEqual([]);
     });
     it('filters installed, available, updates, favorites and new apps', () => {
-        const installed = {shared: {id: 'shared', version: '1.5.0'}} as any;
+        const installed = {shared: {
+            id: 'shared', version: '1.5.0', title: 'Shared', type: 'web',
+            vendor: '', folderPath: '', icon: '',
+        }};
         expect(filterEntries([a, b], '', 'updates', installed, [])).toEqual([a]);
         expect(filterEntries([a, b], '', 'not-installed', installed, [])).toEqual([]);
         expect(filterEntries([a, b], '', 'installed', installed, [])).toHaveLength(2);

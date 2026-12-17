@@ -71,7 +71,7 @@ export class RepositorySourcesService {
 
     restoreBackup(text: string, save = true): number {
         if (text.length > 1_048_576) throw new Error('The sources backup is too large.');
-        let data: any;
+        let data: {format?: unknown; version?: unknown; sources?: unknown; selectedUrl?: unknown} | null;
         try { data = JSON.parse(text); } catch { throw new Error('This file is not a valid JSON backup.'); }
         if (!data || data.format !== FORMAT || data.version !== 1 || !Array.isArray(data.sources) ||
             data.sources.length > 100 || (data.selectedUrl !== undefined && typeof data.selectedUrl !== 'string')) {

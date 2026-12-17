@@ -42,7 +42,7 @@ export class WizardComponent implements OnInit, AfterContentChecked, OnDestroy {
 
     navTitle?: string;
 
-    footerTemplate: TemplateRef<any> | null = null;
+    footerTemplate: TemplateRef<unknown> | null = null;
 
     private subscriptions = new Subscription();
 
@@ -67,7 +67,7 @@ export class WizardComponent implements OnInit, AfterContentChecked, OnDestroy {
     }
 
     @ViewChild(WizardFooterTemplateDirective, {read: TemplateRef})
-    set footerTemplateAssigned(ref: TemplateRef<any> | null) {
+    set footerTemplateAssigned(ref: TemplateRef<unknown> | null) {
         this.footerTemplate = ref;
         this.changeDetector.detectChanges();
     }

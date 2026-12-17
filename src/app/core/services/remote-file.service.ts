@@ -5,7 +5,7 @@ import {Buffer} from "buffer";
 import {RemoteCommandService} from "./remote-command.service";
 import {defaultIfEmpty, EmptyError, firstValueFrom, ignoreElements, lastValueFrom, noop, Observable, Subject, timeout, TimeoutError} from "rxjs";
 import {EventChannel} from "../event-channel";
-import {map} from "rxjs/operators";
+import {filter} from "rxjs/operators";
 import {ProgressCallback, progressChannel} from "./progress-callback";
 import {convertFileSrc} from "@tauri-apps/api/core";
 
@@ -79,17 +79,17 @@ export class RemoteFileService extends BackendClient {
     }
 
     public async serveLocal(device: Device, localPath: string): Promise<ServeInstance> {
-        const subject = new Subject<Record<string, any>>();
+        const subject = new Subject<ServeReady | ServeRequest>();
         const token = await this.invoke<string>('serve', {device, path: localPath});
         const call = `${this.category}/serveLocal`;
         let released: Promise<void> | undefined;
         const release = () => released ??= channel.unlisten();
-        const channel = new class extends EventChannel<Record<string, any>, any> {
+        const channel = new class extends EventChannel<ServeReady | ServeRequest, unknown> {
             constructor(token: string) {
                 super(token);
             }
 
-            onClose(payload: any): void {
+            onClose(payload: unknown): void {
                 console.log('serve closed', payload);
                 if (payload) {
                     subject.error(BackendError.isCompatibleBody(payload) ? new BackendError(payload, call) : payload);
@@ -99,7 +99,7 @@ export class RemoteFileService extends BackendClient {
                 release().catch(noop);
             }
 
-            onReceive(payload: Record<string, any>): void {
+            onReceive(payload: ServeReady | ServeRequest): void {
                 subject.next(payload);
             }
         }(token);
@@ -128,19 +128,24 @@ export class RemoteFileService extends BackendClient {
         channel.send().catch(error => subject.error(error));
         try {
             const value = await ready;
-            return {host: value['host'], requests: subject.pipe(map(v => v as ServeRequest)), interrupt};
+            if (!('host' in value)) throw new Error('IPK HTTP server did not report its address.');
+            return {host: value.host, requests: subject.pipe(filter((event): event is ServeRequest => 'status' in event)), interrupt};
         } catch (error) {
             await interrupt().catch(noop);
             if (error instanceof EmptyError) {
-                throw new Error('IPK HTTP server closed before becoming ready.');
+                throw new Error('IPK HTTP server closed before becoming ready.', {cause: error});
             }
             if (error instanceof TimeoutError) {
-                throw new Error('IPK HTTP server did not become ready within 60 seconds.');
+                throw new Error('IPK HTTP server did not become ready within 60 seconds.', {cause: error});
             }
             throw error;
         }
     }
 
+}
+
+interface ServeReady {
+    host: string;
 }
 
 export declare interface ServeInstance {

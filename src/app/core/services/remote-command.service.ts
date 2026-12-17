@@ -90,7 +90,9 @@ export class CommandSubject<T = Buffer | string> extends ReplaySubject<CommandDa
 
     constructor(zone: NgZone, token: string, command: string, encoding: 'buffer' | 'utf-8' | undefined) {
         super();
-        const subject = this;
+        const next = this.next.bind(this);
+        const complete = this.complete.bind(this);
+        const reportError = this.error.bind(this);
         this.channel = new class extends EventChannel<ProcData, SpawnResult> {
             stdout: string = '';
             stderr: string = '';
@@ -109,16 +111,16 @@ export class CommandSubject<T = Buffer | string> extends ReplaySubject<CommandDa
                     this.stdout = `${this.stdout}${Buffer.from(payload.data).toString('utf-8')}`;
                     let index: number;
                     while ((index = this.stdout.indexOf('\n')) >= 0) {
-                        zone.run(() => subject.next({
+                        zone.run(() => next({
                             fd: payload.fd,
-                            data: this.stdout.substring(0, index) as any,
+                            data: this.stdout.substring(0, index) as unknown as T,
                         }));
                         this.stdout = this.stdout.substring(index + 1);
                     }
                 } else {
-                    zone.run(() => subject.next({
+                    zone.run(() => next({
                         fd: payload.fd,
-                        data: Buffer.from(payload.data) as any,
+                        data: Buffer.from(payload.data) as unknown as T,
                     }));
                 }
             }
@@ -126,24 +128,24 @@ export class CommandSubject<T = Buffer | string> extends ReplaySubject<CommandDa
             onClose(payload: SpawnResult): void {
                 console.log(this.token, 'closed', payload);
                 if (!payload) {
-                    zone.run(() => subject.complete());
+                    zone.run(() => complete());
                 } else if (payload.type === 'Exit') {
                     if (payload.status === 0) {
-                        zone.run(() => subject.complete());
+                        zone.run(() => complete());
                     } else {
-                        zone.run(() => subject.error(new ExecutionError(`Process exited with status ${payload.status}`,
+                        zone.run(() => reportError(new ExecutionError(`Process exited with status ${payload.status}`,
                             payload.status, this.stderr, command)));
                     }
                 } else if (payload.type === 'Signal') {
                     // Treat user initiated SIGINT as success
                     if (this.interrupted && payload.signal === "INT") {
-                        zone.run(() => subject.complete());
+                        zone.run(() => complete());
                     } else {
-                        zone.run(() => subject.error(new ExecutionError(`Process exited with signal ${payload.signal}`,
+                        zone.run(() => reportError(new ExecutionError(`Process exited with signal ${payload.signal}`,
                             -1, this.stderr, command)));
                     }
                 } else {
-                    zone.run(() => subject.error(new Error('Process closed')));
+                    zone.run(() => reportError(new Error('Process closed')));
                 }
             }
 
@@ -164,7 +166,7 @@ export class CommandSubject<T = Buffer | string> extends ReplaySubject<CommandDa
         this.channel.unlisten().catch(noop);
     }
 
-    override error(err: any) {
+    override error(err: unknown) {
         super.error(err);
         this.channel.unlisten().catch(noop);
     }

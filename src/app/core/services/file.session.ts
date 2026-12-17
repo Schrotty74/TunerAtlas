@@ -57,26 +57,21 @@ export class FileSessionImpl implements FileSession {
             const name = await basename(source);
             const target = `${pwd}/${name}`;
             fileCb(name, i, sources.length);
-            let retry = false;
-            do {
+            while (true) {
                 try {
                     await this.put(source, target, progressCb);
                     break;
-                } catch (e) {
-                    try {
-                        retry = await failCb(name, e as Error);
-                    } catch (abort) {
-                        throw abort;
-                    }
+                } catch (error) {
+                    if (!await failCb(name, error as Error)) break;
                 }
-            } while (retry);
+            }
         }
     }
 
     async home(): Promise<string> {
         if (!this.cachedHome) {
             const def = '/media/developer';
-            let path = await this.cmd.exec(this.device, 'echo -n $HOME', 'utf-8');
+            const path = await this.cmd.exec(this.device, 'echo -n $HOME', 'utf-8');
             this.cachedHome = trimEnd(path, ' /') || def;
         }
         return this.cachedHome;
@@ -84,16 +79,15 @@ export class FileSessionImpl implements FileSession {
 
 }
 
-export namespace FileError {
-    export class NotFound extends Error {
+export const FileError = {
+    NotFound: class NotFound extends Error {
         constructor(public path: string, message: string) {
             super(message);
         }
-    }
-
-    export class Denied extends Error {
+    },
+    Denied: class Denied extends Error {
         constructor(public path: string, message: string) {
             super(message);
         }
-    }
-}
+    },
+};

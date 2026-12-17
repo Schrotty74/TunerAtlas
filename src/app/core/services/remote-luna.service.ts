@@ -12,9 +12,10 @@ import {filter, map} from "rxjs/operators";
 import {omit} from "lodash-es";
 import {isNonNull} from "../../shared/operators";
 
-export declare interface LunaResponse extends Record<string, any> {
-    returnValue?: boolean,
-    subscribed?: boolean,
+export declare interface LunaResponse extends Record<string, unknown> {
+    returnValue?: boolean;
+    subscribed?: boolean;
+    errorText?: string;
 }
 
 @Injectable({
@@ -37,16 +38,19 @@ export class RemoteLunaService {
                 throw e;
             })
             .then(out => {
-                let typed: T;
+                let response: unknown;
                 try {
-                    typed = JSON.parse(out.trim());
-                } catch (e) {
-                    console.warn('remote-luna call', nonce, 'invalid response: ', out);
-                    throw new Error(`Bad response ${out}`);
+                    response = JSON.parse(out.trim());
+                } catch (error) {
+                    throw new Error('The webOS system service returned invalid JSON.', {cause: error});
                 }
+                if (response === null || typeof response !== 'object' || Array.isArray(response)) {
+                    throw new Error('The webOS system service did not return a JSON object.');
+                }
+                const typed = response as T;
                 console.debug('remote-luna call', nonce, 'response', typed);
                 if (typed.returnValue === false) {
-                    const errorText: string | undefined = typed['errorText'];
+                    const errorText = typeof typed.errorText === 'string' ? typed.errorText : undefined;
                     if (errorText?.startsWith('Unknown method')) {
                         throw new LunaUnknownMethodError(typed);
                     }
@@ -160,30 +164,32 @@ export class LunaUnsupportedError extends Error {
 
 export class LunaResponseError extends Error {
     declare returnValue: false;
-    details: string;
+    details: string | undefined;
+    declare errorText?: string;
 
-    [values: string]: any;
+    [values: string]: unknown;
 
-    constructor(payload: Record<string, any>) {
+    constructor(payload: Record<string, unknown>) {
         super(`Luna call returned negative response: ${payload['errorText']}`);
-        this.details = payload['errorText'];
+        this.details = typeof payload['errorText'] === 'string' ? payload['errorText'] : undefined;
         Object.assign(this, omit(payload, 'message', 'reason', 'details'))
     }
 
-    static isCompatible(e: any): e is LunaResponseError {
-        return typeof (e.message) === 'string' && e.returnValue === false;
+    static isCompatible(e: unknown): e is LunaResponseError {
+        return e !== null && typeof e === 'object' && 'message' in e && typeof e.message === 'string' &&
+            'returnValue' in e && e.returnValue === false;
     }
 
 }
 
 export class LunaUnknownMethodError extends LunaResponseError {
-    constructor(payload: Record<string, any>) {
+    constructor(payload: Record<string, unknown>) {
         super(payload);
     }
 }
 
 export class LunaServiceNotFoundError extends LunaResponseError {
-    constructor(payload: Record<string, any>) {
+    constructor(payload: Record<string, unknown>) {
         super(payload);
     }
 }

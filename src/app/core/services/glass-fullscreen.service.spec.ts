@@ -8,7 +8,6 @@ describe('GlassFullscreenService', () => {
     let service: GlassFullscreenService;
     let state: {active: boolean; available: boolean};
     let setState = vi.fn(({active}: {active: boolean}) => ({active, available: true}));
-    let originalOs: unknown;
 
     const settle = () => new Promise(resolve => setTimeout(resolve, 0));
     const escape = () => {
@@ -19,19 +18,17 @@ describe('GlassFullscreenService', () => {
 
     beforeEach(() => {
         vi.stubGlobal('isTauri', true);
-        originalOs = (window as any).__TAURI_OS_PLUGIN_INTERNALS__;
-        (window as any).__TAURI_OS_PLUGIN_INTERNALS__ = {platform: 'macos'};
+        vi.stubGlobal('__TAURI_OS_PLUGIN_INTERNALS__', {platform: 'macos'});
         state = {active: false, available: true};
         setState = vi.fn(({active}: {active: boolean}) => state = {...state, active});
         mockBackend({
             glass_fullscreen_state: () => state,
-            set_glass_fullscreen: ({active}) => setState({active}),
+            set_glass_fullscreen: ({active}) => setState({active: active as boolean}),
         });
     });
 
     afterEach(() => {
         service?.ngOnDestroy();
-        (window as any).__TAURI_OS_PLUGIN_INTERNALS__ = originalOs;
         vi.unstubAllGlobals();
         document.querySelector('[data-fullscreen-test-overlay]')?.remove();
     });

@@ -11,21 +11,21 @@ import {isFunction} from "lodash-es";
 })
 export class MessageDialogComponent implements MessageDialogConfig {
     title: string = '';
-    message: string | Type<any> = '';
+    message: string | Type<unknown> = '';
     positive: string = '';
     positiveDisabled?: boolean;
-    positiveAction?: () => any;
+    positiveAction?: () => unknown;
     negative?: string;
     negativeDisabled?: boolean;
-    negativeAction?: () => any;
+    negativeAction?: () => unknown;
     alternative?: string;
     alternativeDisabled?: boolean;
-    alternativeAction?: () => any;
+    alternativeAction?: () => unknown;
     autofocus?: 'positive' | 'negative' | 'alternative';
     positiveStyle?: ButtonStyle = 'primary';
-    messageExtras?: Record<string, any>;
+    messageExtras?: Record<string, unknown>;
     messageInjector?: Injector;
-    error?: Error;
+    error?: unknown;
 
     constructor(
         public modal: NgbActiveModal,
@@ -92,14 +92,14 @@ type ButtonStyle = 'danger' | 'primary';
 
 export interface MessageDialogConfig {
     title?: string;
-    message: string | Type<any>;
+    message: string | Type<unknown>;
     positive: string;
     negative?: string;
     alternative?: string;
     cancellable?: boolean | (() => boolean | Promise<boolean>);
     autofocus?: 'positive' | 'negative' | 'alternative';
     positiveStyle?: ButtonStyle;
-    error?: Error;
+    error?: unknown;
     size?: 'sm' | 'md' | 'lg' | 'xl';
-    messageExtras?: { [keys: string]: any };
+    messageExtras?: Record<string, unknown>;
 }

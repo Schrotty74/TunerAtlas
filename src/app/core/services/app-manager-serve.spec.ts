@@ -1,5 +1,5 @@
 import {vi} from 'vitest';
-import {AppManagerService} from './app-manager.service';
+import {AppManagerService, InstallProgressHandler} from './app-manager.service';
 import {RemoteLunaService} from './remote-luna.service';
 import {RemoteCommandService} from './remote-command.service';
 import {RemoteFileService} from './remote-file.service';
@@ -16,7 +16,9 @@ describe('AppManagerService IPK server cleanup', () => {
             {checksum: vi.fn().mockResolvedValue('sha256')} as unknown as LocalFileService,
             {getHbChannelConfig: vi.fn().mockResolvedValue({})} as unknown as DeviceManagerService);
         vi.spyOn(service, 'load').mockResolvedValue([]);
-        const install = vi.spyOn(service as any, 'hbChannelInstall');
+        const install = vi.spyOn(service as unknown as {
+            hbChannelInstall(device: Device, url: string, sha256sum?: string, progress?: InstallProgressHandler): Promise<void>;
+        }, 'hbChannelInstall');
         if (success) install.mockResolvedValue(undefined);
         else install.mockRejectedValue(original);
         const result = service.installByPath({name: 'test-tv'} as Device, '/local/app.ipk');

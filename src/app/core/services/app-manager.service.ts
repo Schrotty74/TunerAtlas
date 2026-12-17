@@ -51,7 +51,7 @@ export class AppManagerService {
                 subject.next(pkgs);
                 return pkgs;
             })
-            .catch((error: any) => {
+            .catch((error: unknown) => {
                 subject.error(error);
                 this.packagesSubjects.delete(device.name);
                 return [];
@@ -167,7 +167,7 @@ export class AppManagerService {
         await this.load(device);
     }
 
-    async launch(device: Device, appId: string, params?: Record<string, any>): Promise<void> {
+    async launch(device: Device, appId: string, params?: Record<string, unknown>): Promise<void> {
         await this.luna.call(device, 'luna://com.webos.applicationManager/launch', {
             id: appId, subscribe: false, params
         }, true);
@@ -304,14 +304,16 @@ export class AppManagerService {
                 } else if (v.subscribed === false && v.returnValue) {
                     return true;
                 }
-                progress?.(v['progress'], v['statusText']);
+                progress?.(typeof v['progress'] === 'number' ? v['progress'] : undefined,
+                    typeof v['statusText'] === 'string' ? v['statusText'] : undefined);
                 console.debug('install output', v);
                 return false;
             }, 'Installation', true);
         } catch (e) {
-            const match = e instanceof LunaResponseError && e.details?.match(/(-?\d+): +(\w+)/);
-            if (match && match[2] === 'FAILED_IPKG_INSTALL' && match[1] === '-5') {
-                throw InstallError.insufficientSpace(e.details);
+            const details = e instanceof LunaResponseError ? e.details : undefined;
+            const match = details?.match(/(-?\d+): +(\w+)/);
+            if (details && match && match[2] === 'FAILED_IPKG_INSTALL' && match[1] === '-5') {
+                throw InstallError.insufficientSpace(details);
             }
             throw e;
         }
@@ -343,8 +345,8 @@ async function waitForAppOperationResult(luna: LunaSubscription<LunaResponse>,
         ));
     } catch (error) {
         if (error instanceof EmptyError) {
-            if (homebrew) throw new HomebrewInstallUnconfirmed('Homebrew Channel closed the connection before reporting a result.');
-            throw new Error(`${operation} connection closed before the TV reported a result.`);
+            if (homebrew) throw new HomebrewInstallUnconfirmed('Homebrew Channel closed the connection before reporting a result.', {cause: error});
+            throw new Error(`${operation} connection closed before the TV reported a result.`, {cause: error});
         }
         throw error;
     } finally {
@@ -355,7 +357,7 @@ async function waitForAppOperationResult(luna: LunaSubscription<LunaResponse>,
 function mapAppinstalldResponse(v: LunaResponse, expectResult: string | RegExp): boolean {
     const resultValue: string = get(v, ['details', 'state']) || '';
     if (resultValue.match(/FAILED/i)) {
-        let details = v['details'];
+        const details = v['details'] as {reason?: string; errorCode?: number} | undefined;
         if (details && details.reason) {
             if (details.reason === 'FAILED_IPKG_INSTALL') {
                 if (details.errorCode === -5) {
@@ -379,8 +381,8 @@ export interface InstallProgressHandler {
 }
 
 class HomebrewInstallUnconfirmed extends Error {
-    constructor(message: string) {
-        super(`${message} Check whether the app was installed on the TV before retrying.`);
+    constructor(message: string, options?: ErrorOptions) {
+        super(`${message} Check whether the app was installed on the TV before retrying.`, options);
     }
 }
 

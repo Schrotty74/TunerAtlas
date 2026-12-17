@@ -18,7 +18,7 @@ describe('AddDeviceComponent addresses', () => {
     beforeEach(async () => {
         fetchKey = vi.fn<CommandHandler>(() => 'test-private-key');
         execute = vi.fn<CommandHandler>(({command}) => ({
-            stdout: JSON.stringify(command.includes('getSystemInfo') ? {
+            stdout: JSON.stringify(String(command).includes('getSystemInfo') ? {
                 returnValue: true, modelName: 'test-tv', firmwareVersion: '1.0', sdkVersion: '6.0', otaId: 'test',
             } : {returnValue: true, device_name: 'test', webos_release: '6.0'}),
             stderr: '',

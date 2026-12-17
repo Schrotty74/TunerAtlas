@@ -4,6 +4,14 @@ Changes to the [Schrotty74 fork](https://github.com/Schrotty74/TunerAtlas)
 of webOS Dev Manager are recorded here. Earlier upstream releases are listed in
 the [webosbrew release history](https://github.com/webosbrew/dev-manager-desktop/releases).
 
+## [1.99.27] - 2026-12-17
+
+- Report invalid responses from the webOS system service with a specific error.
+- Report when the local IPK server fails to provide an address.
+- Check for TunerAtlas releases on its own GitHub repository and update the
+  in-app project links.
+- Add an ESLint command and resolve the existing TypeScript lint findings.
+
 ## [1.99.26] - 2026-11-25
 
 - Rename the macOS app to TunerAtlas and add a new console icon.
@@ -117,3 +125,4 @@ First macOS release of this fork, built for Apple Silicon (arm64).
 [1.99.24]: https://github.com/Schrotty74/TunerAtlas/tree/v1.99.24
 [1.99.25]: https://github.com/Schrotty74/TunerAtlas/tree/v1.99.25
 [1.99.26]: https://github.com/Schrotty74/TunerAtlas/releases/tag/v1.99.26
+[1.99.27]: https://github.com/Schrotty74/TunerAtlas/releases/tag/v1.99.27

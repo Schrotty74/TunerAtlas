@@ -14,10 +14,10 @@ export abstract class BackendClient {
             const cmd = `plugin:${(this.category)}|${method}`;
             const call = `${this.category}/${method}`;
             console.debug('invoke', call, args);
-            invoke(cmd, args)
-                .then((result: unknown) => {
+            invoke<T>(cmd, args)
+                .then(result => {
                     console.debug('invoke', call, 'result', typeof result, result);
-                    this.zone.run(() => resolve(result as any));
+                    this.zone.run(() => resolve(result));
                 })
                 .catch((reason: unknown) => {
                     console.warn('invoke', call, 'error', typeof reason, reason);
@@ -25,7 +25,7 @@ export abstract class BackendClient {
                         if (typeof reason === 'string' && reason.startsWith('{')) {
                             try {
                                 reason = JSON.parse(reason);
-                            } catch (e) {
+                            } catch {
                                 reason = new Error(reason as string);
                             }
                         }
@@ -35,8 +35,8 @@ export abstract class BackendClient {
         });
     }
 
-    protected on(method: string, handler: (..._: any[]) => void): void {
-        listen(`${this.category}/${method}`, (event: Event<any>) =>
+    protected on<T>(method: string, handler: (payload: T) => void): void {
+        listen(`${this.category}/${method}`, (event: Event<T>) =>
             this.zone.run(() => handler(event.payload))).then(noop);
     }
 
@@ -82,7 +82,7 @@ export class BackendError extends Error {
     }
 
     static isCompatibleBody(e: unknown): e is BackendErrorBody {
-        return (typeof (e as any).reason === 'string');
+        return e !== null && typeof e === 'object' && 'reason' in e && typeof e.reason === 'string';
     }
 }
 

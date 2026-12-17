@@ -14,7 +14,7 @@ import {InstallQueueService} from './core/services/install-queue.service';
 import {RepositorySourcesService} from './core/services/repository-sources.service';
 import ReleaseInfo from '../release.json';
 import packageInfo from '../../package.json';
-import {mockBackend, resetBackend} from '../testing/tauri-mock';
+import {CommandHandlers, mockBackend, resetBackend} from '../testing/tauri-mock';
 import {mockHttp} from '../testing/tauri-http-mock';
 
 /**
@@ -87,7 +87,7 @@ describe('App (mocked backend e2e)', () => {
      * constructor calls `deviceManager.load()`, so a mock swapped in after
      * `createComponent` would arrive too late to affect the first load.
      */
-    function boot(handlers: Record<string, (args: any) => unknown> = shellHandlers()): void {
+    function boot(handlers: CommandHandlers = shellHandlers()): void {
         resetBackend();
         mockBackend(handlers);
         router = TestBed.inject(Router);
@@ -194,11 +194,12 @@ describe('App (mocked backend e2e)', () => {
     it('previews dropped IPKs and queues only valid files for the confirmed TV', async () => {
         boot({
             ...shellHandlers(),
-            'fs/stat': ({path}) => ({isFile: !path.endsWith('/folder.ipk')}),
-            'remote-command/exec': ({command}) => ({
-                stdout: command.startsWith('df ') ? 'Filesystem' :
-                    command.includes('command -v enigma2') ? '' : '{"returnValue":true,"apps":[]}',
-            }),
+            'fs/stat': ({path}) => ({isFile: !String(path).endsWith('/folder.ipk')}),
+            'remote-command/exec': ({command}) => {
+                const text = String(command);
+                return {stdout: text.startsWith('df ') ? 'Filesystem' :
+                    text.includes('command -v enigma2') ? '' : '{"returnValue":true,"apps":[]}'};
+            },
         });
         await router.navigate(['/home/devices']);
         await settle();

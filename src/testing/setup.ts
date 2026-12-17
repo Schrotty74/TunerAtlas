@@ -6,15 +6,15 @@ import {mockBackend, resetBackend} from './tauri-mock';
 // not implement — without this, every spec that renders the shell dies in
 // ngOnInit. Backed by getComputedStyle so the value is still real.
 if (!('computedStyleMap' in Element.prototype)) {
-    const g = globalThis as any;
-    g.CSSKeywordValue ??= class CSSKeywordValue {
+    const globals = globalThis as typeof globalThis & {CSSKeywordValue?: new (value: string) => {value: string}};
+    const KeywordValue = globals.CSSKeywordValue ??= class CSSKeywordValue {
         constructor(public value: string) {
         }
     };
-    (Element.prototype as any).computedStyleMap = function (this: Element) {
+    Object.assign(Element.prototype, {computedStyleMap(this: Element) {
         const style = getComputedStyle(this);
-        return {get: (property: string) => new g.CSSKeywordValue(style.getPropertyValue(property))};
-    };
+        return {get: (property: string) => new KeywordValue(style.getPropertyValue(property))};
+    }});
 }
 
 /**

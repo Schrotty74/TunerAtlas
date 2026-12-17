@@ -6,7 +6,6 @@ import {NgbDropdownModule, NgbNavModule} from "@ng-bootstrap/ng-bootstrap";
 import {TerminalComponent} from "./terminal.component";
 import {PtyComponent} from "./pty/pty.component";
 import {FormsModule} from "@angular/forms";
-import {SharedModule} from "../shared/shared.module";
 import {AutosizeModule} from "ngx-autosize";
 import {DumbComponent} from "./dumb/dumb.component";
 

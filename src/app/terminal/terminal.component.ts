@@ -86,7 +86,7 @@ export class TerminalComponent implements OnInit, OnDestroy {
 
     ngOnDestroy(): void {
         this.subscription?.unsubscribe();
-        for (let unlistenFn of this.unlistenFns) {
+        for (const unlistenFn of this.unlistenFns) {
             unlistenFn();
         }
     }

@@ -6,9 +6,9 @@ Manage apps, plugins, files, and SSH sessions on LG webOS TVs and Enigma2 receiv
 
 ## Download
 
-See the [latest fork release](https://github.com/Schrotty74/TunerAtlas/releases/latest) or download the Apple Silicon disk image for [version 1.99.26](https://github.com/Schrotty74/TunerAtlas/releases/tag/v1.99.26):
+See the [latest fork release](https://github.com/Schrotty74/TunerAtlas/releases/latest) or download the Apple Silicon disk image for [version 1.99.27](https://github.com/Schrotty74/TunerAtlas/releases/tag/v1.99.27):
 
-[`TunerAtlas_1.99.26_arm64.dmg`](https://github.com/Schrotty74/TunerAtlas/releases/download/v1.99.26/TunerAtlas_1.99.26_arm64.dmg)
+[`TunerAtlas_1.99.27_arm64.dmg`](https://github.com/Schrotty74/TunerAtlas/releases/download/v1.99.27/TunerAtlas_1.99.27_arm64.dmg)
 
 This build is for Apple Silicon Macs. It is ad-hoc signed and not notarized by Apple. macOS may require approval to open it; see [Apple's instructions](https://support.apple.com/en-us/102445).
 

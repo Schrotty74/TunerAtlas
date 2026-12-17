@@ -28,7 +28,7 @@ export class DetailsComponent {
       target = await showSaveDialog({
         defaultPath: `${report.saveName}.txt`,
       });
-    } catch (e) {
+    } catch {
       return;
     }
     if (!target) {

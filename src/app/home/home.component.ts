@@ -121,7 +121,7 @@ export class HomeComponent implements OnInit, OnDestroy {
         try {
             await this.deviceManager.extendDevMode(device);
             await this.devMode.status(device);
-        } catch (error) {
+        } catch {
             this.devModeRenewError = 'Could not renew Developer Mode. Check the TV connection and try again.';
         } finally {
             this.renewingDevMode = false;

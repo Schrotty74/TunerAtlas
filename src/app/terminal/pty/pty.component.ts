@@ -67,7 +67,7 @@ export class PtyComponent implements OnInit, AfterViewInit, OnDestroy, ITerminal
     }
 
     ngOnDestroy(): void {
-        for (let l of this.termListeners) {
+        for (const l of this.termListeners) {
             l.dispose();
         }
         if (this.shell) {
@@ -94,7 +94,7 @@ export class PtyComponent implements OnInit, AfterViewInit, OnDestroy, ITerminal
             await this.recvData(screen.data);
         } else if (screen.rows) {
             let firstLine = true;
-            for (let row of screen.rows) {
+            for (const row of screen.rows) {
                 if (!firstLine) {
                     await this.recvData('\r\n');
                 }

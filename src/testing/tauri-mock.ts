@@ -5,7 +5,7 @@ import {clearMocks, mockIPC} from '@tauri-apps/api/mocks';
  * {@link BackendClient.invoke} builds its `plugin:<category>|<method>` name
  * from, so a handler map reads like the Rust command list.
  */
-export type CommandHandler = (args: Record<string, any>) => unknown | Promise<unknown>;
+export type CommandHandler = (args: Record<string, unknown>) => unknown | Promise<unknown>;
 
 export type CommandHandlers = Record<string, CommandHandler>;
 
@@ -36,13 +36,22 @@ function pathHandlers(sep: string): CommandHandlers {
     return {
         'path/join': ({paths}) => normalize((paths as string[]).join(sep)),
         'path/resolve': ({paths}) => normalize((paths as string[]).join(sep)),
-        'path/normalize': ({path}) => normalize(path),
-        'path/dirname': ({path}) => normalize(path).split(sep).slice(0, -1).join(sep),
+        'path/normalize': ({path}) => normalize(path as string),
+        'path/dirname': ({path}) => normalize(path as string).split(sep).slice(0, -1).join(sep),
         'path/basename': ({path, ext}) => {
-            const name = normalize(path).split(sep).pop() ?? '';
-            return ext && name.endsWith(ext) ? name.slice(0, -ext.length) : name;
+            const name = normalize(path as string).split(sep).pop() ?? '';
+            return typeof ext === 'string' && ext && name.endsWith(ext) ? name.slice(0, -ext.length) : name;
         },
     };
+}
+
+export function mockTauriInternals() {
+    return (window as unknown as {
+        __TAURI_INTERNALS__: {
+            invoke: (command: string, args?: Record<string, unknown>) => Promise<unknown>;
+            plugins?: Record<string, unknown>;
+        };
+    }).__TAURI_INTERNALS__;
 }
 
 export function mockBackend(handlers: CommandHandlers, platform: 'windows' | 'posix' = 'posix'): void {
@@ -56,13 +65,13 @@ export function mockBackend(handlers: CommandHandlers, platform: 'windows' | 'po
         if (!handler) {
             throw backendError('Message', {message: `No mock for backend call ${call}`});
         }
-        return handler((args ?? {}) as Record<string, any>);
+        return handler((args ?? {}) as Record<string, unknown>);
     }, {shouldMockEvents: true});
 
     // `mockIPC` only covers `invoke` and the event plugin. Some plugin values are
     // read synchronously off the internals object instead — `path.sep()` is one,
     // and it throws rather than rejecting, so it has to be seeded here.
-    const internals = (window as any).__TAURI_INTERNALS__;
+    const internals = mockTauriInternals();
     internals.plugins = {
         ...internals.plugins,
         path: {sep, delimiter: platform === 'windows' ? ';' : ':'},

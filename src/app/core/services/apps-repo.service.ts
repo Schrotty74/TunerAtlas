@@ -13,7 +13,7 @@ const baseUrl = 'https://repo.webosbrew.org/api';
 const requestTimeoutMs = 30_000;
 
 /** One deadline covers both response headers and the complete JSON body. */
-async function requestJson(url: string): Promise<any> {
+async function requestJson(url: string): Promise<unknown> {
     const controller = new AbortController();
     const timeoutError = new Error('Repository request timed out after 30 seconds. Please try again.');
     let timedOut = false;
@@ -36,7 +36,7 @@ async function requestJson(url: string): Promise<any> {
             return await response.json();
         } catch (error) {
             if ((error as Error)?.name === 'SyntaxError') {
-                throw new Error('Invalid JSON received from the repository. Please try again.');
+                throw new Error('Invalid JSON received from the repository. Please try again.', {cause: error});
             }
             throw error;
         }
@@ -51,18 +51,42 @@ async function requestJson(url: string): Promise<any> {
     }
 }
 
-function validatePage(data: any): asserts data is RepositoryPage {
+interface CatalogInput {
+    paging?: Partial<Record<keyof Paging, unknown>>;
+    packages?: unknown;
+}
+
+const pagingKeys: (keyof Paging)[] = ['page', 'count', 'maxPage', 'itemsTotal'];
+
+function validatePage(value: unknown): asserts value is RepositoryPage {
+    const data = value as CatalogInput | null;
     const paging = data?.paging;
     if (!data || Array.isArray(data) || !paging ||
-        !['page', 'count', 'maxPage', 'itemsTotal'].every(key =>
-            Number.isSafeInteger(paging[key]) && paging[key] >= 0) ||
+        !pagingKeys.every(key => {
+            const field = paging[key];
+            return typeof field === 'number' && Number.isSafeInteger(field) && field >= 0;
+        }) ||
         !Array.isArray(data.packages) ||
         !data.packages.every((item: unknown) => item !== null && typeof item === 'object' && !Array.isArray(item))) {
         throw new Error('Invalid repository page received. Please try again.');
     }
 }
 
-function validCustomPackage(item: any, catalogUrl: string): boolean {
+type RepositoryItemData = Omit<Partial<RepositoryItem>, 'manifest' | 'manifestBeta'> & {
+    manifest?: Partial<PackageManifest>;
+    manifestBeta?: Partial<PackageManifest>;
+};
+
+type CatalogPackage = RepositoryItemData & {
+    id: string;
+    manifest: Partial<PackageManifest> & {ipkUrl: string};
+    detailIcon?: string;
+    descriptionUrl?: string;
+    manifestURL?: string;
+};
+
+function validCustomPackage(value: unknown, catalogUrl: string): value is CatalogPackage {
+    const item = value as Partial<CatalogPackage> | null;
     const manifest = item?.manifest;
     if (!item || Array.isArray(item) || typeof item !== 'object' ||
         typeof item.id !== 'string' || !item.id.trim() ||
@@ -78,7 +102,7 @@ function validCustomPackage(item: any, catalogUrl: string): boolean {
     }
 }
 
-function validOptionalManifestDownload(manifest: any, catalogUrl: string, appId: string): boolean {
+function validOptionalManifestDownload(manifest: Partial<PackageManifest> | undefined, catalogUrl: string, appId: string): boolean {
     if (!manifest || manifest.ipkUrl === undefined) return true;
     if (manifest.id !== undefined && manifest.id !== appId || typeof manifest.ipkUrl !== 'string' ||
         typeof manifest.ipkHash?.sha256 !== 'string' || !/^[\da-f]{64}$/i.test(manifest.ipkHash.sha256)) return false;
@@ -90,27 +114,29 @@ function validOptionalManifestDownload(manifest: any, catalogUrl: string, appId:
     }
 }
 
-function validateCustomCatalog(data: any, catalogUrl: string): {packages: any[]; paging: Paging; skippedCount: number} {
+function validateCustomCatalog(value: unknown, catalogUrl: string): {packages: CatalogPackage[]; paging: Paging; skippedCount: number} {
+    const data = value as CatalogInput | unknown[] | null;
     const sourcePackages = Array.isArray(data) ? data : data?.packages;
     if (!Array.isArray(sourcePackages)) {
         throw new Error('Invalid custom repository catalog. Expected an array of packages.');
     }
-    const packages = sourcePackages.filter(item => validCustomPackage(item, catalogUrl) &&
+    const packages = (sourcePackages as unknown[]).filter((item): item is CatalogPackage => validCustomPackage(item, catalogUrl) &&
         validOptionalManifestDownload(item.manifestBeta, catalogUrl, item.id));
     const skippedCount = sourcePackages.length - packages.length;
     if (sourcePackages.length > 0 && packages.length === 0) {
         throw new Error('Invalid custom repository catalog. No packages have valid manifests, HTTPS IPK URLs, and SHA-256 hashes.');
     }
     if (data && !Array.isArray(data) && data.paging !== undefined) {
-        validatePage({...data, packages});
-        return {packages, paging: data.paging, skippedCount};
+        const page = {...data, packages};
+        validatePage(page);
+        return {packages, paging: page.paging, skippedCount};
     }
     const count = packages.length;
     return {packages, paging: {page: 1, count, maxPage: count ? 1 : 0, itemsTotal: count}, skippedCount};
 }
 
-function resolveCustomPackage(item: any, catalogUrl: string): any {
-    const result = {...item};
+function resolveCustomPackage(item: CatalogPackage, catalogUrl: string): RepositoryItemData {
+    const result: CatalogPackage = {...item};
     result.iconUri = typeof item.iconUri === 'string' && item.iconUri
         ? new URL(item.iconUri, catalogUrl).toString() : 'assets/icons/favicon.png';
     if (typeof item.detailIconUri === 'string') result.detailIconUri = new URL(item.detailIconUri, catalogUrl).toString();
@@ -139,7 +165,7 @@ export class AppsRepoService {
 
     async showApp(id: string): Promise<RepositoryItem | undefined> {
         const url = `${baseUrl}/apps/${id}/releases/latest.json`;
-        return requestJson(url).then(data => new RepositoryItem(data, url))
+        return requestJson(url).then(data => new RepositoryItem(data as RepositoryItemData, url))
             .catch(() => undefined);
     }
 
@@ -229,7 +255,7 @@ export class RepositoryItem {
     shortDescription?: string;
     fullDescriptionUrl?: string;
 
-    constructor(data: Partial<RepositoryItem>, url: string) {
+    constructor(data: RepositoryItemData, url: string) {
         Object.assign(this, data);
         if (data.manifest) {
             this.manifest = new PackageManifest(data.manifest);
@@ -296,7 +322,7 @@ export class RepositoryPage {
     packages: RepositoryItem[];
     skippedCount: number = 0;
 
-    constructor(data: Partial<RepositoryPage>, url: string) {
+    constructor(data: Omit<Partial<RepositoryPage>, 'packages'> & {packages?: RepositoryItemData[]}, url: string) {
         this.paging = data.paging!;
         this.packages = data.packages?.map((item) => new RepositoryItem(item, url)) ?? [];
         this.skippedCount = data.skippedCount ?? 0;

@@ -4,7 +4,7 @@ import {CrashReportEntry, Device, DeviceLike, FileItem, FileSession, NewDevice, 
 import {BackendClient, IOError} from "./backend-client";
 import {FileSessionImpl} from "./file.session";
 import {HomebrewChannelConfiguration, OsInfo, SystemInfo} from "../../types/luna-apis";
-import {LunaResponseError, RemoteLunaService} from "./remote-luna.service";
+import {LunaResponse, LunaResponseError, RemoteLunaService} from "./remote-luna.service";
 import {RemoteCommandService} from "./remote-command.service";
 import {RemoteFileService} from "./remote-file.service";
 import * as path from "@tauri-apps/api/path";
@@ -105,7 +105,7 @@ export class DeviceManagerService extends BackendClient {
         return files.map(l => CrashReport.obtain(this.file, device, currentDir!, l))
     }
 
-    async extendDevMode(device: Device): Promise<any> {
+    async extendDevMode(device: Device): Promise<LunaResponse> {
         return await this.luna.call(device, 'luna://com.webos.applicationManager/launch', {
             id: 'com.palmdts.devmode',
             subscribe: false,
@@ -204,14 +204,14 @@ export class DeviceManagerService extends BackendClient {
 
     async takeScreenshot(device: DeviceLike, method: ScreenshotMethod = 'DISPLAY'): Promise<string> {
         const tmpPath = `/tmp/devman_shot_${Date.now()}.png`
-        const param: Record<string, any> = {
+        const param: Record<string, unknown> = {
             path: tmpPath,
             method: method,
             format: "PNG"
         };
         await (this.luna.call(device, 'luna://com.webos.service.capture/executeOneShot', param, false)
             .catch((e) => {
-                if (LunaResponseError.isCompatible(e) && e['errorText']?.includes('Service does not exist')) {
+                if (LunaResponseError.isCompatible(e) && e.errorText?.includes('Service does not exist')) {
                     return this.legacyScreenshot(device, param);
                 }
                 throw e;
@@ -226,7 +226,7 @@ export class DeviceManagerService extends BackendClient {
      * On some models it answers `CAPTURE_ERROR_03` ("Specified size is out of range") when the request
      * has no size. The same capture works at 1920x1080, so it is retried at that size.
      */
-    private async legacyScreenshot(device: DeviceLike, param: Record<string, any>): Promise<void> {
+    private async legacyScreenshot(device: DeviceLike, param: Record<string, unknown>): Promise<void> {
         const uri = 'luna://com.webos.service.tv.capture/executeOneShot';
         await this.luna.call(device, uri, param, false).catch((e) => {
             const sizeOutOfRange = LunaResponseError.isCompatible(e)
@@ -290,7 +290,8 @@ export class CrashReport implements CrashReportEntry {
     }
 
     private static parseTitle(filename: string): { title: string, summary: string; saveName: string; } {
-        const name = filename.replace(/[\x00-\x1f]/g, '/').replace(/.gz$/, '');
+        const name = Array.from(filename, char => char.charCodeAt(0) < 32 ? '/' : char)
+            .join('').replace(/.gz$/, '');
         let appDirIdx = -1, appDirPrefix = '';
         for (const prefix of ['/usr/palm/applications/', '/var/palm/jail/']) {
             appDirIdx = name.indexOf(prefix);
@@ -300,7 +301,7 @@ export class CrashReport implements CrashReportEntry {
             }
         }
         let processName = '', processId = '', summary = '', saveName = name.replace(/\//g, '_');
-        let match = name.match(/.*____(.+)\.(\d+)\..+$/);
+        const match = name.match(/.*____(.+)\.(\d+)\..+$/);
         if (match) {
             const startIdx = name.indexOf('/'), endIdx = name.lastIndexOf('____');
             processName = match[1];
