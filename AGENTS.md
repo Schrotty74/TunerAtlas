@@ -4,4 +4,4 @@
 
 Für macOS erstellt `scripts/list-release-artifacts.js` bereits die Sammeldatei. Prüfe ihre Einträge gegen die fertigen Pakete, bevor du ein freigegebenes Release veröffentlichst.
 
-Bei lokalen Releases zusätzlich `.local-tools/RELEASE.md` beachten, falls die Datei vorhanden ist.
+Release-Ablauf siehe [RELEASE.md](RELEASE.md). Lokale Ablageorte stehen in `.local-tools/RELEASE.md`, falls vorhanden.
