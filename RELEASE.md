@@ -8,6 +8,6 @@ Attach one `SHA256SUMS.txt` to the GitHub release. Include one line for each pub
 
 After publishing, copy the Mac DMG to the folder configured as `TUNERATLAS_DMG_ARCHIVE_DIR`. If the release includes the Homebrew Catalog Browser Mod, copy its IPK to the folder configured as `TUNERATLAS_IPK_ARCHIVE_DIR`.
 
-Read the two archive paths from `~/Library/Application Support/TunerAtlas/release-archive.json`. This file contains one JSON string for each of the names above and lives outside the repository, so it remains available after a fresh clone on the same Mac. Environment variables of the same name can override the file for a specific release. On a new Mac, set the paths before copying any artifacts.
+Look for `TunerAtlas-Release-Archiv.json` in the archive folder on a mounted volume. From a fresh checkout, search for that exact filename up to four levels below `/Volumes`. The file contains one JSON string for each of the names above. Resolve relative paths from the folder that contains the file. For example, `.` selects that folder and `LG` selects its LG subfolder. Environment variables of the same name can override these paths. If no configuration is available or several files match, confirm the destination before copying.
 
 Verify each archive copy against the published checksum before removing an older version of the same package from that destination. Keep unrelated files in place. In the release summary, give the exact paths to the built app and the archived packages.
