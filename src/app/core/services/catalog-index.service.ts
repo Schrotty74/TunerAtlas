@@ -1,7 +1,7 @@
 import {computed, inject, Injectable, signal} from '@angular/core';
 import {firstValueFrom} from 'rxjs';
 import {AppsRepoService, RepositoryItem} from './apps-repo.service';
-import {RepositorySource, RepositorySourcesService} from './repository-sources.service';
+import {DEFAULT_HOME_SOURCE_ID, RepositorySource, RepositorySourcesService} from './repository-sources.service';
 
 export interface CatalogEntry { key: string; source: RepositorySource; item: RepositoryItem; isNew: boolean; }
 export interface CatalogState {
@@ -76,7 +76,7 @@ export class CatalogIndexService {
         this.setState(source.url, {...previous, items: previous?.items ?? [], skipped: previous?.skipped ?? 0,
             loading: true, error: undefined});
         try {
-            const request = (page: number) => firstValueFrom(source.builtIn
+            const request = (page: number) => firstValueFrom(source.id === DEFAULT_HOME_SOURCE_ID
                 ? this.repo.allApps$(page) : this.repo.allApps$(page, source.url));
             const first = await request(1);
             if (first.paging.maxPage > MAX_PAGES) throw new Error('Catalog exceeds the 200-page search limit.');

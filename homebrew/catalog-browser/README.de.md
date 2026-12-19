@@ -1,15 +1,16 @@
-# Homebrew Catalog Browser Mod 1.1.1
+# Homebrew Catalog Browser Mod 1.2.1
 
 [English](README.md)
 
-[IPK herunterladen](Homebrew-Channel_0.8.0_Catalog-Browser-Mod-1.1.1_all.ipk?raw=1) · [SHA-256-Prüfsumme](Homebrew-Channel_0.8.0_Catalog-Browser-Mod-1.1.1_all.ipk.sha256) · [Identisches Paket am bisherigen Speicherort](https://github.com/Schrotty74/glasshouse-mod/releases/download/v0.149.1/Homebrew-Channel_0.8.0_Catalog-Browser-Mod-1.1.1_all.ipk)
+[TV-IPK herunterladen](https://github.com/Schrotty74/TunerAtlas/releases/download/v1.99.28/Homebrew-Channel_0.8.0_Catalog-Browser-Mod-1.2.1_all.ipk) · [SHA-256-Prüfsummen](https://github.com/Schrotty74/TunerAtlas/releases/download/v1.99.28/SHA256SUMS.txt)
 
-Optionale Anpassung des **Homebrew Channel 0.8.0** für LG-webOS-Fernseher mit Root-Zugriff. Sie ergänzt die App-Suche links, runde Buttons rechts und jeweils nur einen Eintrag pro App unter **Installiert** und **Updates**. Homebrew läuft auf dem Fernseher. TunerAtlas läuft am Mac und kann das IPK auf dem TV installieren. **Glasshouse wird nicht benötigt.** Das Paket ist nicht für Enigma2 und nicht in der TunerAtlas-App enthalten.
+Der Mod basiert auf **Homebrew Channel 0.8.0** für LG-webOS-Fernseher mit Root-Zugriff. Er ergänzt eine App-Suche, runde Schaltflächen und jeweils einen Eintrag pro App unter **Installiert** und **Updates**. Version 1.2.1 gleicht eigene Quellen mit TunerAtlas ab. Beim Ein- oder Ausschalten von **Extra non-free software** bleiben die anderen Quellen erhalten. Das IPK gibt es als eigenen Download für den Fernseher.
 
-## Mit TunerAtlas installieren
+## Installieren und abgleichen
 
-1. Das IPK herunterladen und in TunerAtlas den LG-webOS-Fernseher auswählen.
-2. Unter **Apps** die Installation eines lokalen IPK wählen und die heruntergeladene Datei öffnen.
-3. Am Fernseher den **Homebrew Channel** öffnen. Das Paket verwendet dieselbe App-ID und ersetzt deshalb den vorhandenen Homebrew Channel, statt eine zweite App anzulegen.
+1. Lade das IPK herunter und wähle deinen LG-Fernseher in TunerAtlas aus.
+2. Öffne **Apps → Install** und wähle das IPK aus. Es ersetzt den vorhandenen Homebrew Channel unter derselben App-ID.
+3. Öffne den **Homebrew Channel** am TV einmal.
+4. Wähle in TunerAtlas unter **Settings → Package sources → Sync with a TV** den Fernseher unter **Linked TV** aus.
 
-Das IPK ist bytegleich mit dem bereits veröffentlichten Paket 1.1.1. Der [Quellcode-Patch und die bisherige Mod-Doku](https://github.com/Schrotty74/glasshouse-mod/tree/23fdba1572cdc76d5bc7303d24fbcaef48ac7e44/homebrew/catalog-browser) erklären auch die reine Frontend-Installation und Wiederherstellung. [webOSBrew](https://github.com/webosbrew/webos-homebrew-channel) pflegt den ursprünglichen Homebrew Channel. Lizenzhinweise stehen unter [licenses/](licenses/).
+Die Änderungen für den Quellenabgleich liegen unter [source/](source/). Das IPK 1.1.1 in diesem Ordner ist die Grundlage für den Build des Mods. [webOSBrew](https://github.com/webosbrew/webos-homebrew-channel) pflegt den ursprünglichen Homebrew Channel. Lizenzhinweise stehen unter [licenses/](licenses/).

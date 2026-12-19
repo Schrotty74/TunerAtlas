@@ -56,6 +56,22 @@ describe('AppsRepoService repository requests', () => {
         expect(result.packages[0].manifestBeta?.ipkUrl).toBe('https://catalog.example.test/repo/beta.ipk');
     });
 
+    it('loads referenced manifests and resolves relative IPKs against the manifest URL', async () => {
+        const link = 'https://releases.example.test/v2/app.json';
+        mockBackend(mockHttp([
+            {url: customUrl, response: {body: {packages: [
+                {...customItem, manifest: undefined, manifestUrl: link},
+                {...customItem, id: 'mismatched.app', manifest: undefined, manifestUrl: link},
+            ]}}},
+            {url: link, response: {body: customItem.manifest}},
+        ]));
+        const result = await firstValueFrom(service().allApps$(0, customUrl));
+        expect(result.skippedCount).toBe(1);
+        expect(result.packages.map(pkg => pkg.manifest?.ipkUrl)).toEqual([
+            'https://releases.example.test/v2/packages/custom.ipk',
+        ]);
+    });
+
     it('accepts an empty custom catalog and checks its app count', async () => {
         respond({packages: []});
         expect(await service().checkRepository(customUrl)).toEqual({count: 0});

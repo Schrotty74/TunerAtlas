@@ -13,7 +13,7 @@ const baseUrl = 'https://repo.webosbrew.org/api';
 const requestTimeoutMs = 30_000;
 
 /** One deadline covers both response headers and the complete JSON body. */
-async function requestJson(url: string): Promise<unknown> {
+async function requestJson(url: string, onResponseUrl?: (url: string) => void): Promise<unknown> {
     const controller = new AbortController();
     const timeoutError = new Error('Repository request timed out after 30 seconds. Please try again.');
     let timedOut = false;
@@ -32,6 +32,7 @@ async function requestJson(url: string): Promise<unknown> {
             void response.body?.cancel().catch(() => undefined);
             throw new Error(`Repository request failed (HTTP ${response.status}). Please try again.`);
         }
+        onResponseUrl?.(response.url || url);
         try {
             return await response.json();
         } catch (error) {
@@ -77,12 +78,15 @@ type RepositoryItemData = Omit<Partial<RepositoryItem>, 'manifest' | 'manifestBe
     manifestBeta?: Partial<PackageManifest>;
 };
 
-type CatalogPackage = RepositoryItemData & {
-    id: string;
-    manifest: Partial<PackageManifest> & {ipkUrl: string};
+type CatalogEntryData = RepositoryItemData & {
     detailIcon?: string;
     descriptionUrl?: string;
     manifestURL?: string;
+};
+
+type CatalogPackage = CatalogEntryData & {
+    id: string;
+    manifest: Partial<PackageManifest> & {ipkUrl: string};
 };
 
 function validCustomPackage(value: unknown, catalogUrl: string): value is CatalogPackage {
@@ -114,14 +118,48 @@ function validOptionalManifestDownload(manifest: Partial<PackageManifest> | unde
     }
 }
 
-function validateCustomCatalog(value: unknown, catalogUrl: string): {packages: CatalogPackage[]; paging: Paging; skippedCount: number} {
+async function loadCustomPackage(value: unknown, catalogUrl: string): Promise<CatalogPackage | undefined> {
+    const item = value as CatalogEntryData | null;
+    if (!item || typeof item !== 'object' || Array.isArray(item) || typeof item.id !== 'string' || !item.id.trim()) return;
+    let candidate = item;
+    if (item.manifest === undefined) {
+        const link = item.manifestUrl ?? item.manifestURL;
+        if (typeof link !== 'string' || !link.trim()) return;
+        try {
+            const manifestUrl = new URL(link, catalogUrl);
+            let responseUrl = manifestUrl;
+            if (manifestUrl.protocol !== 'https:' || manifestUrl.username || manifestUrl.password) return;
+            const manifest = await requestJson(manifestUrl.href, url => {
+                responseUrl = new URL(url);
+                if (responseUrl.protocol !== 'https:' || responseUrl.username || responseUrl.password) {
+                    throw new Error('The package manifest must use HTTPS.');
+                }
+            }) as Partial<PackageManifest> | null;
+            const external = {...item, manifest};
+            if (!validCustomPackage(external, responseUrl.href)) return;
+            candidate = {...external, manifest: {...external.manifest,
+                ipkUrl: new URL(external.manifest.ipkUrl, responseUrl).href}};
+        } catch {
+            return;
+        }
+    }
+    if (validCustomPackage(candidate, catalogUrl) &&
+        validOptionalManifestDownload(candidate.manifestBeta, catalogUrl, candidate.id)) return candidate;
+    return undefined;
+}
+
+async function validateCustomCatalog(value: unknown, catalogUrl: string): Promise<{packages: CatalogPackage[]; paging: Paging; skippedCount: number}> {
     const data = value as CatalogInput | unknown[] | null;
     const sourcePackages = Array.isArray(data) ? data : data?.packages;
     if (!Array.isArray(sourcePackages)) {
         throw new Error('Invalid custom repository catalog. Expected an array of packages.');
     }
-    const packages = (sourcePackages as unknown[]).filter((item): item is CatalogPackage => validCustomPackage(item, catalogUrl) &&
-        validOptionalManifestDownload(item.manifestBeta, catalogUrl, item.id));
+    const packages: CatalogPackage[] = [];
+    for (let offset = 0; offset < sourcePackages.length; offset += 8) {
+        const batch = (sourcePackages as unknown[]).slice(offset, offset + 8);
+        const resolved = await Promise.all(batch.map(item => loadCustomPackage(item, catalogUrl)));
+        packages.push(...resolved.filter(item => item !== undefined));
+    }
     const skippedCount = sourcePackages.length - packages.length;
     if (sourcePackages.length > 0 && packages.length === 0) {
         throw new Error('Invalid custom repository catalog. No packages have valid manifests, HTTPS IPK URLs, and SHA-256 hashes.');
@@ -183,8 +221,8 @@ export class AppsRepoService {
         if (catalogUrl !== undefined) {
             const normalizedUrl = normalizeRepositoryUrl(catalogUrl);
             const url = page > 1 ? new URL(`apps/${page}.json`, normalizedUrl).toString() : normalizedUrl;
-            return fromPromise(requestJson(url).then(data => {
-                const parsed = validateCustomCatalog(data, url);
+            return fromPromise(requestJson(url).then(async data => {
+                const parsed = await validateCustomCatalog(data, url);
                 return new RepositoryPage({paging: parsed.paging,
                     packages: parsed.packages.map(item => resolveCustomPackage(item, url)),
                     skippedCount: parsed.skippedCount}, url);
@@ -200,7 +238,7 @@ export class AppsRepoService {
 
     async checkRepository(catalogUrl: string): Promise<{count: number}> {
         const url = normalizeRepositoryUrl(catalogUrl);
-        const parsed = validateCustomCatalog(await requestJson(url), url);
+        const parsed = await validateCustomCatalog(await requestJson(url), url);
         return {count: parsed.packages.length};
     }
 }

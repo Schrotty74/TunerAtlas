@@ -4,6 +4,18 @@ Changes to the [Schrotty74 fork](https://github.com/Schrotty74/TunerAtlas)
 of webOS Dev Manager are recorded here. Earlier upstream releases are listed in
 the [webosbrew release history](https://github.com/webosbrew/dev-manager-desktop/releases).
 
+## [1.99.28] - 2026-12-19
+
+- Sync custom catalog addresses with a selected rooted LG TV running Homebrew
+  Catalog Browser Mod 1.2.1. Restoring a backup adds sources back to the TV
+  even if they had been removed before.
+- Check the optional **Extra non-free software** catalog and save its Mac
+  setting in source and settings backups.
+- Load linked package manifests as well as embedded ones. IPK downloads still
+  require HTTPS and a SHA-256 hash.
+- Include the Homebrew Catalog Browser Mod 1.2.1 IPK as a separate release asset.
+  Its Extra non-free switch keeps other catalog addresses intact.
+
 ## [1.99.27] - 2026-12-17
 
 - Report invalid responses from the webOS system service with a specific error.
@@ -126,3 +138,4 @@ First macOS release of this fork, built for Apple Silicon (arm64).
 [1.99.25]: https://github.com/Schrotty74/TunerAtlas/tree/v1.99.25
 [1.99.26]: https://github.com/Schrotty74/TunerAtlas/releases/tag/v1.99.26
 [1.99.27]: https://github.com/Schrotty74/TunerAtlas/releases/tag/v1.99.27
+[1.99.28]: https://github.com/Schrotty74/TunerAtlas/releases/tag/v1.99.28

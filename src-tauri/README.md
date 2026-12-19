@@ -25,8 +25,10 @@ The build command produces the app and DMG. To keep Cargo paths out of artifacts
 ```sh
 export CARGO_TARGET_DIR="$(mktemp -d /private/tmp/webos-dev-manager-build.XXXXXX)"
 export RUSTFLAGS="--remap-path-prefix=$HOME=/build/user"
-npm run build -- --ci -- --locked
+CI=true node scripts/tauri-wrapper.js build --ci -- --locked
 ```
+
+With `CI=true`, Tauri skips the Finder script that arranges the DMG window during packaging.
 
 With the default target directory, artifacts are under `target/aarch64-apple-darwin/release/bundle/`. With the temporary directory above, the app bundle is under `$CARGO_TARGET_DIR/aarch64-apple-darwin/release/bundle/macos/`; the disk image is under `$CARGO_TARGET_DIR/aarch64-apple-darwin/release/bundle/dmg/`.
 

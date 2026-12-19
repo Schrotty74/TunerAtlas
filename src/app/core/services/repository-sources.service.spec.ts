@@ -71,6 +71,16 @@ describe('RepositorySourcesService', () => {
         expect(service.selected().builtIn).toBe(true);
     });
 
+    it('saves the optional extra catalog and keeps custom sources when it is turned off', () => {
+        const service = new RepositorySourcesService();
+        service.add('My apps', url);
+        service.setExtraNonFreeEnabled(true);
+        const reloaded = new RepositorySourcesService();
+        expect(reloaded.extraNonFreeEnabled()).toBe(true);
+        reloaded.setExtraNonFreeEnabled(false);
+        expect(reloaded.sources().map(item => item.name)).toEqual(['Homebrew Channel', 'My apps']);
+    });
+
     it('tolerates corrupt or unavailable local storage', () => {
         values.set('devman.repository-sources.v1', '{bad');
         const service = new RepositorySourcesService();

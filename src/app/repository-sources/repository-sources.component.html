@@ -9,16 +9,21 @@
       <li class="list-group-item d-flex gap-3 align-items-center">
         <div class="source-info flex-fill">
           <strong>{{ source.name }}</strong>
-          @if (source.builtIn) { <span class="badge text-bg-secondary ms-2">Default</span> }
+          @if (source.id === 'homebrew') { <span class="badge text-bg-secondary ms-2">Default</span> }
           <div class="small text-body-secondary source-url">{{ source.url }}</div>
         </div>
         @if (!source.builtIn) {
           <button type="button" class="btn btn-outline-danger btn-sm" [attr.aria-label]="'Remove ' + source.name"
-                  [disabled]="busy()" (click)="sources.remove(source.id)">Remove</button>
+                  [disabled]="busy() || sync.busy()" (click)="removeSource(source.id)">Remove</button>
         }
       </li>
     }
   </ul>
+  <div class="form-check form-switch mb-4">
+    <input id="extra-non-free" type="checkbox" class="form-check-input" #extraNonFree
+           [checked]="sources.extraNonFreeEnabled()" (change)="sources.setExtraNonFreeEnabled(extraNonFree.checked)">
+    <label for="extra-non-free" class="form-check-label">Extra non-free software</label>
+  </div>
   <form (submit)="addSource($event)" class="mb-4">
     <h2>Add source</h2>
     <label for="source-name" class="form-label">Name</label>
@@ -29,6 +34,29 @@
            [value]="url()" (input)="url.set($any($event.target).value)" placeholder="https://example.com/repo.json">
     <button type="submit" class="btn btn-primary" [disabled]="busy() || !name().trim() || !url().trim()">Add source</button>
   </form>
+  <h2>Sync with a TV</h2>
+  <p class="text-body-secondary">Keep custom sources in sync with one rooted webOS TV running the Homebrew Catalog Browser Mod with source sync.</p>
+  <div class="d-flex gap-2 flex-wrap align-items-end mb-2">
+    <div>
+      <label for="source-sync-tv" class="form-label">Linked TV</label>
+      <select id="source-sync-tv" class="form-select"
+              [ngModel]="sync.targetId()" [disabled]="sync.busy()" (ngModelChange)="sync.setTarget($event)">
+        <option [ngValue]="''">Off</option>
+        @if (sync.targetId() && !sync.device()) {
+          <option [ngValue]="sync.targetId()">Linked TV unavailable</option>
+        }
+        @for (device of sync.eligible(); track sync.deviceId(device)) {
+          <option [ngValue]="sync.deviceId(device)">{{ device.name }}</option>
+        }
+      </select>
+    </div>
+    <button type="button" class="btn btn-outline-primary" [disabled]="sync.busy() || !sync.device()"
+            (click)="sync.sync()">
+      @if (sync.busy()) { <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> }
+      {{ sync.busy() ? 'Syncing…' : 'Sync now' }}
+    </button>
+  </div>
+  @if (sync.status()) { <p class="small text-body-secondary mb-4" role="status">{{ sync.status() }}</p> }
   <h2>Backup and restore</h2>
   <p class="text-body-secondary">Save your custom sources as a JSON file and restore them on another Mac. Restoring merges the sources without removing existing ones. This backup contains source names and addresses, not TV credentials.</p>
   <div class="d-flex gap-2 flex-wrap">

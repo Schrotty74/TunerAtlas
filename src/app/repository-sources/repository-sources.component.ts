@@ -4,15 +4,22 @@ import {save} from '@tauri-apps/plugin-dialog';
 import {writeTextFile} from '@tauri-apps/plugin-fs';
 import {RepositorySourcesService} from '../core/services/repository-sources.service';
 import {SettingsBackupService} from '../core/services/settings-backup.service';
+import {RepositorySyncService} from '../core/services/repository-sync.service';
+import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
+import {MessageDialogComponent} from '../shared/components/message-dialog/message-dialog.component';
+import {FormsModule} from '@angular/forms';
 
 @Component({
     selector: 'app-repository-sources', standalone: true,
+    imports: [FormsModule],
     templateUrl: './repository-sources.component.html',
     styleUrl: './repository-sources.component.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RepositorySourcesComponent {
     readonly sources = inject(RepositorySourcesService);
+    readonly sync = inject(RepositorySyncService);
+    private readonly modals = inject(NgbModal);
     private readonly settingsBackup = inject(SettingsBackupService);
     readonly name = signal('');
     readonly url = signal('');
@@ -30,6 +37,23 @@ export class RepositorySourcesComponent {
             this.url.set('');
             this.status.set('Source added. Select it under Apps > Available to load its catalog.');
         } catch (error) { this.error.set((error as Error).message); }
+    }
+
+    async removeSource(id: string): Promise<void> {
+        const source = this.sources.sources().find(item => item.id === id && !item.builtIn);
+        if (!source) return;
+        if (!this.sync.targetId()) {
+            this.sources.remove(id);
+            return;
+        }
+        const confirmed = await MessageDialogComponent.open(this.modals, {
+            title: 'Remove package source?',
+            message: `Remove ${source.name} from TunerAtlas and the linked TV?`,
+            positive: 'Remove from both',
+            negative: 'Cancel',
+            positiveStyle: 'danger',
+        }).result.catch(() => false);
+        if (confirmed === true) await this.sync.sync({remove: [source.url]});
     }
 
     async backup(): Promise<void> {

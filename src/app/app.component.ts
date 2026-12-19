@@ -1,4 +1,4 @@
-import {Component, ChangeDetectionStrategy} from '@angular/core';
+import {Component, ChangeDetectionStrategy, inject} from '@angular/core';
 import {DeviceManagerService, Release, UpdateService} from './core/services';
 import PackageInfo from '../../package.json';
 import {SemVer} from 'semver';
@@ -7,6 +7,7 @@ import {MessageDialogComponent} from './shared/components/message-dialog/message
 import {UpdateDetailsComponent} from './update-details/update-details.component';
 import {open} from "@tauri-apps/plugin-shell";
 import {noop} from "rxjs";
+import {RepositorySyncService} from './core/services/repository-sync.service';
 
 @Component({
     selector: 'app-root',
@@ -22,6 +23,7 @@ export class AppComponent {
     private modalService: NgbModal,
     private deviceManager: DeviceManagerService
   ) {
+    inject(RepositorySyncService);
     update.getRecentRelease().then(async info => {
       let curVer = new SemVer(PackageInfo.version, true);
       const until = update.ignoreUntil;

@@ -4,6 +4,7 @@ import {Device, PackageInfo} from "../../types";
 import {Observable, Subscription} from "rxjs";
 import {AppsRepoService, RepositoryItem} from "../../core/services";
 import {CatalogIndexService} from '../../core/services/catalog-index.service';
+import {DEFAULT_HOME_SOURCE_ID} from '../../core/services/repository-sources.service';
 
 @Component({
     selector: 'app-installed',
@@ -42,7 +43,7 @@ export class InstalledComponent implements OnDestroy {
                     if (generation === this.generation) this.repoPackages = apps;
                 });
                 for (const source of this.catalogs.sources.sources()) {
-                    if (!source.builtIn) void this.catalogs.refresh(source, false);
+                    if (source.id !== DEFAULT_HOME_SOURCE_ID) void this.catalogs.refresh(source, false);
                 }
             },
             error: (error) => {
@@ -63,7 +64,7 @@ export class InstalledComponent implements OnDestroy {
     }
 
     customUpdates(pkg: PackageInfo) {
-        return this.catalogs.candidates(pkg.id).filter(candidate => !candidate.source.builtIn &&
+        return this.catalogs.candidates(pkg.id).filter(candidate => candidate.source.id !== DEFAULT_HOME_SOURCE_ID &&
             candidate.item.manifest?.hasUpdate(pkg.version) === true);
     }
 

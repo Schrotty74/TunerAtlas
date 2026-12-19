@@ -6,9 +6,9 @@ Manage apps, plugins, files, and SSH sessions on LG webOS TVs and Enigma2 receiv
 
 ## Download
 
-See the [latest fork release](https://github.com/Schrotty74/TunerAtlas/releases/latest) or download the Apple Silicon disk image for [version 1.99.27](https://github.com/Schrotty74/TunerAtlas/releases/tag/v1.99.27):
+See the [latest fork release](https://github.com/Schrotty74/TunerAtlas/releases/latest) or download the Apple Silicon disk image for [version 1.99.28](https://github.com/Schrotty74/TunerAtlas/releases/tag/v1.99.28):
 
-[`TunerAtlas_1.99.27_arm64.dmg`](https://github.com/Schrotty74/TunerAtlas/releases/download/v1.99.27/TunerAtlas_1.99.27_arm64.dmg)
+[`TunerAtlas_1.99.28_arm64.dmg`](https://github.com/Schrotty74/TunerAtlas/releases/download/v1.99.28/TunerAtlas_1.99.28_arm64.dmg)
 
 This build is for Apple Silicon Macs. It is ad-hoc signed and not notarized by Apple. macOS may require approval to open it; see [Apple's instructions](https://support.apple.com/en-us/102445).
 
@@ -35,11 +35,13 @@ This build is for Apple Silicon Macs. It is ad-hoc signed and not notarized by A
 - Save favorites by app ID across sources.
 - Queue multiple apps for sequential installation. Each item keeps its chosen source and target TV; pending items can be removed or canceled. Compatibility checks remain in place.
 - View the last 100 installation results under History, with success or failure, target TV, time, and available app metadata. New installations and updates are recorded; existing apps are not imported retrospectively.
-- Validate custom catalog manifests and HTTPS package addresses, require SHA-256 package hashes, and report how many invalid entries were skipped.
+- Load embedded or linked package manifests, require HTTPS IPK addresses and SHA-256 hashes, and report how many invalid entries were skipped.
 
 ### Optional: Homebrew Catalog Browser Mod for LG webOS
 
-[Homebrew Catalog Browser Mod 1.1.1](homebrew/catalog-browser/) is a separate TV-side IPK based on Homebrew Channel 0.8.0. It adds app search, round controls and one row per app in Installed and Updates. Download it from the folder and install it as a local IPK on a compatible rooted LG webOS TV using TunerAtlas. It replaces the existing Homebrew Channel app; it does not require Glasshouse and is not for Enigma2. The IPK is not bundled with the TunerAtlas macOS app.
+[Homebrew Catalog Browser Mod 1.2.1](homebrew/catalog-browser/) is a separate TV app based on Homebrew Channel 0.8.0. It adds app search, round controls and one row per app in **Installed** and **Updates**. Install the IPK on a compatible rooted LG TV and open it once. Then go to **Settings → Package sources → Sync with a TV** in TunerAtlas and select your TV. The two apps share custom catalog addresses, and restoring a backup can add previously removed sources back to the TV. [Download the TV IPK](https://github.com/Schrotty74/TunerAtlas/releases/download/v1.99.28/Homebrew-Channel_0.8.0_Catalog-Browser-Mod-1.2.1_all.ipk)
+
+The **Extra non-free software** switch controls the optional Homebrew catalog on each device. In TunerAtlas, find it under **Package sources**. The Mac includes this catalog in search and update checks when the switch is on.
 
 ### TV management, files, and SSH
 
@@ -52,7 +54,7 @@ This build is for Apple Silicon Macs. It is ad-hoc signed and not notarized by A
 
 ### Backup and restore
 
-- Export and restore custom package sources as a portable JSON backup, including the last selected individual catalog.
+- Export and restore custom package sources as a portable JSON backup, including the last selected catalog and the **Extra non-free software** setting.
 - Back up the appearance theme and package sources together. Restore validates the backup, merges sources, and skips duplicate addresses.
 - Keep TV credentials and device configuration out of source and settings backups.
 
